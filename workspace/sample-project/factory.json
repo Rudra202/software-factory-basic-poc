@@ -1,0 +1,14 @@
+{
+  "$comment": "Factory contract: tells the Mini Software Factory how to process this project.",
+  "projectType": "node-library",
+  "quality": {
+    "include": ["src", "test", "scripts"]
+  },
+  "build": {
+    "outputDir": "dist",
+    "expectedFiles": ["index.js", "pricing.js", "invoice.js", "format.js", "cli.js", "build-info.json"]
+  },
+  "package": {
+    "enabled": true
+  }
+}

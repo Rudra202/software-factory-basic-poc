@@ -1,0 +1,10 @@
+node_modules/
+artifacts/*
+reports/*
+builds/
+!artifacts/.gitkeep
+!reports/.gitkeep
+workspace/*/node_modules/
+workspace/*/dist/
+*.tgz
+*.tmp

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Software Factory</title>
+  <meta name="description" content="Local Software Factory dashboard: validate, install, check, test, build and package projects automatically.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236ea8fe'/%3E%3Cpath d='M8 22V12l6 4v-4l6 4v-6h4v12z' fill='%230b0e14'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34"><rect width="32" height="32" rx="8" class="logo-bg"/><path d="M7 23V12l6 4v-4l6 4v-6h5v13z" class="logo-fg"/></svg>
+      </div>
+      <div>
+        <h1>Mini Software Factory</h1>
+        <p class="subtitle">Standardized, automated software production: intake &rarr; install &rarr; quality &rarr; test &rarr; build &rarr; package &rarr; report.</p>
+      </div>
+    </div>
+    <div class="conn" id="conn" data-state="connecting">
+      <span class="dot"></span><span id="connText">Connecting&hellip;</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ Left column ============ -->
+    <aside class="sidebar">
+      <section class="card">
+        <h2><span class="step">1</span> Project Intake</h2>
+        <label class="field-label" for="projectSelect">Workspace project</label>
+        <select id="projectSelect" aria-describedby="projectDesc"></select>
+        <p class="hint" id="projectDesc"></p>
+
+        <details class="custom-path">
+          <summary>Use a custom path</summary>
+          <input id="customPath" type="text" autocomplete="off" spellcheck="false" placeholder="folder name or full path">
+          <p class="hint">Only folders inside the workspace are accepted:<br><code id="workspacePath">&hellip;</code></p>
+        </details>
+
+        <div class="actions">
+          <button id="validateBtn" class="btn secondary" type="button">Validate</button>
+          <button id="runBtn" class="btn primary" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+            Start Pipeline
+          </button>
+        </div>
+        <div id="intakeMessage" class="message" hidden></div>
+        <ul id="validationList" class="checklist"></ul>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span> Current Build</h2>
+        <div class="status-banner" id="statusBanner" data-status="IDLE">
+          <span class="status-dot"></span><span id="statusText">IDLE</span>
+          <span class="duration" id="duration"></span>
+        </div>
+        <dl class="kv">
+          <dt>Build ID</dt><dd id="buildId" class="mono">&mdash;</dd>
+          <dt>Application</dt><dd id="appName">&mdash;</dd>
+          <dt>Started</dt><dd id="startedAt">&mdash;</dd>
+          <dt>Completed</dt><dd id="completedAt">&mdash;</dd>
+        </dl>
+        <div id="failureBox" class="failure" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">3</span> Test Results</h2>
+        <div class="stats">
+          <div class="stat"><span class="stat-value" id="testsTotal">&mdash;</span><span class="stat-label">Total</span></div>
+          <div class="stat ok"><span class="stat-value" id="testsPassed">&mdash;</span><span class="stat-label">Passed</span></div>
+          <div class="stat bad"><span class="stat-value" id="testsFailed">&mdash;</span><span class="stat-label">Failed</span></div>
+          <div class="stat"><span class="stat-value" id="testsDuration">&mdash;</span><span class="stat-label">Duration</span></div>
+        </div>
+        <ul id="failedTests" class="failed-tests"></ul>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">4</span> Generated Artifact</h2>
+        <div id="artifactBox" class="artifact" data-state="empty"></div>
+      </section>
+    </aside>
+
+    <!-- ============ Right column ============ -->
+    <section class="main-col">
+      <section class="card">
+        <div class="card-head">
+          <h2>Pipeline</h2>
+          <span class="muted" id="pipelineCaption">Select a project and start the pipeline.</span>
+        </div>
+        <ol class="pipeline" id="pipeline"></ol>
+      </section>
+
+      <section class="card logs-card">
+        <div class="card-head">
+          <h2>Live Execution Log</h2>
+          <div class="head-tools">
+            <span class="muted small" id="logCount">0 lines</span>
+            <label class="toggle"><input type="checkbox" id="autoScroll" checked> Auto-scroll</label>
+          </div>
+        </div>
+        <div class="log" id="log" role="log" aria-live="off" tabindex="0"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Execution History</h2>
+          <button id="refreshHistory" class="btn ghost small" type="button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="history">
+            <thead>
+              <tr><th>Build ID</th><th>Application</th><th>Status</th><th>Started</th><th>Duration</th><th>Tests</th><th>Artifact</th><th><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">Mini Software Factory POC &middot; runs 100% locally &middot; reports in <code>reports/</code>, artifacts in <code>artifacts/</code></footer>
+
+  <dialog id="reportDialog" class="report-dialog" aria-labelledby="reportTitle">
+    <div class="dialog-head">
+      <div>
+        <h2 id="reportTitle">Execution Report</h2>
+        <span class="muted mono" id="reportSubtitle"></span>
+      </div>
+      <button class="btn ghost small" id="closeReport" type="button" aria-label="Close report">Close</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab" data-tab="summary" aria-selected="true" type="button">Summary</button>
+      <button role="tab" class="tab" data-tab="json" aria-selected="false" type="button">Raw JSON</button>
+      <button role="tab" class="tab" data-tab="log" aria-selected="false" type="button">Full Log</button>
+    </div>
+    <div class="dialog-body">
+      <div class="tab-panel" id="tab-summary"></div>
+      <pre class="tab-panel code" id="tab-json" hidden></pre>
+      <pre class="tab-panel code" id="tab-log" hidden></pre>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

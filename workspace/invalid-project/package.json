@@ -1,0 +1,7 @@
+{
+  "name": "Invalid Project!",
+  "description": "Intentionally broken project used to demonstrate Project Intake validation: bad package name, no version, no build script, no factory.json, no lockfile.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
